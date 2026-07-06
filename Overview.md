@@ -1,8 +1,9 @@
 # AIEG.py — Technical Overview & Feature Index
 
 Authoritative map of `AIEG.py`. Everything lives in one standard-library-only Python file
-(~4,000 lines). This document indexes the architecture, the reusable engines, the engineering
-toolkit, and all 69 roadmap capabilities with **what each one actually computes**.
+(~11,200 lines). This document indexes the architecture, the reusable engines, the 144-method
+engineering toolkit across 15+ disciplines, and all 69 roadmap capabilities with **what each one
+actually computes**.
 
 For a user-facing intro and quick start, see [`README.md`](README.md). For the original vision
 and the numbered 1–69 roadmap, see [`Projectgoal.md`](Projectgoal.md).
@@ -30,8 +31,9 @@ and the numbered 1–69 roadmap, see [`Projectgoal.md`](Projectgoal.md).
 
 ```
                       ┌────────────────────────────────────────────┐
-   natural language → │  Router  →  EEToolkit  →  Deliverable       │  real EE work
-   / menu / CLI       │                 │                           │
+   natural language → │  Router  →  EEToolkit  →  Deliverable       │  144 methods
+   / menu / CLI       │            (15+ disciplines)                 │  across all
+                      │                 │                           │  engineering
                       │        Circuit / ComplexCircuit /           │  3 real solvers
                       │        TransientCircuit (MNA, AC, TRAN)     │
                       ├────────────────────────────────────────────┤
@@ -42,9 +44,11 @@ and the numbered 1–69 roadmap, see [`Projectgoal.md`](Projectgoal.md).
                       └────────────────────────────────────────────┘
 ```
 
-Two layers, one file. The **engineering engine** does real physics; the **Symphony layer** is the
-conceptual spine; the **69 capabilities** are the roadmap made executable, each returning the same
-structured `Deliverable` object the toolkit uses.
+Two layers, one file. The **engineering engine** does real physics across 15+ disciplines
+(electronics, mechanical, aerospace, thermo, fluid, chemical, civil, environmental, renewable,
+biomedical, optics, acoustics, manufacturing, marine, automotive, HVAC, petroleum, food, materials,
+robotics, textile); the **Symphony layer** is the conceptual spine; the **69 capabilities** are the
+roadmap made executable, each returning the same structured `Deliverable` object the toolkit uses.
 
 ---
 
@@ -57,16 +61,16 @@ structured `Deliverable` object the toolkit uses.
 | 2 | Linear algebra — `_gaussian_eliminate` core, `solve_linear` (real), `solve_linear_c` (complex) |
 | 3 | `Circuit` — DC Modified Nodal Analysis + SPICE netlist export |
 | 4 | `Deliverable` — structured result container + renderer |
-| 5 | `EEToolkit` — all closed-form + design-synthesis engineering methods |
+| 5 | `EEToolkit` — all closed-form + design-synthesis engineering methods (144 tools across 15+ disciplines) |
 | 6 | `Symphony`, `GeometricSymphony` — philosophy/framing layer |
 | 6.5 | Substrate engines: `ComplexCircuit`, `TransientCircuit`, `TFIDFCorpus`, `KnowledgeGraph`, `GeneticOptimizer`, `ReliabilityEngine`, `MonteCarlo`, `ProvenanceChain`, `HypergraphRewriter`, `PhiIIT`, `gale_shapley`, `ElementaryCA`, `rule90_closed_form`, `LamportOTS` |
 | 6.6 | `RoadmapEngine` — the 69 `capNN_*` capability methods |
 | 6.7 | Registry & runner (`ROADMAP_METHODS`, `run_capability`, `list_roadmap`, `capabilities_selftest`) |
-| 7 | `Router` — natural language → toolkit call |
+| 7 | `Router` — natural language → toolkit call (93+ routed methods) |
 | 8 | `AI_EE_Agent` — request processing + project log |
-| 9 | `selftest()` — 33 engineering-math assertions |
+| 9 | `selftest()` — 138 engineering-math assertions |
 | 10 | `demo()` |
-| 11 | Interactive console (16 menu options) |
+| 11 | Interactive console (17+ menu options, including advanced cross-discipline design) |
 | 12 | Entry point / CLI dispatch |
 
 ---
@@ -100,34 +104,123 @@ SPICE uses for `.TRAN`.
 ## 5. The engineering toolkit (`EEToolkit`)
 
 Each method returns a `Deliverable` (given values, the real equations, results, BOM, SPICE netlist,
-warnings). All component values snap to E-series.
+warnings). All component values snap to E-series where applicable. **144 methods** across 15+
+disciplines.
 
-**Fundamentals:** `ohms_law`, `resistors_series`, `resistors_parallel`, `reactance`, `decibels`,
-`wavelength`, `capacitor_energy`, `inductor_energy`, `awg_wire`.
+**Electronics fundamentals:** `ohms_law`, `resistors_series`, `resistors_parallel`, `reactance`,
+`decibels`, `wavelength`, `capacitor_energy`, `inductor_energy`, `awg_wire`.
 
 **Passive design & analysis:** `voltage_divider`, `design_divider` (design → E-series optimize →
 nodal-analysis verify), `led_resistor`, `rc_filter`, `rl_filter`, `rlc_resonance`, `rc_step_response`.
 
 **Active & power design:** `opamp_noninverting`, `opamp_inverting`, `timer_555_astable`,
 `timer_555_monostable`, `buck_converter`, `boost_converter`, `sallen_key_lowpass`, `bjt_bias`,
-`zener_regulator`.
+`zener_regulator`, `flyback_converter` (isolated DCM SMPS), `ldo_regulator` (dropout/thermal),
+`rectifier_design` (bridge + filter cap), `transformer_design` (core/turns/wire),
+`mosfet_switch` (conduction/switching loss), `charge_pump` (Dickson voltage multiplier).
 
-**Physical design:** `pcb_trace_width` (IPC-2221), `thermal_design` (heatsink Rθsa), `battery_life`.
+**Physical design:** `pcb_trace_width` (IPC-2221), `thermal_design` (heatsink Rθsa), `battery_life`,
+`battery_sizing` (off-grid bank sizing), `controlled_impedance` (microstrip/stripline, Hammerstad-Jensen),
+`rc_snubber` (LC ringing damper), `emi_filter` (CM choke + X/Y caps), `tvs_protection` (transient
+voltage suppression), `crystal_oscillator` (load cap selection), `power_sequencing` (RC-delayed enable).
+
+**Analog design:** `diff_amp` (BJT long-tailed pair, CMRR), `current_source` (mirror/Widlar),
+`window_comparator` (threshold resistor chain), `precision_rectifier` (op-amp full-wave),
+`instrumentation_amp` (3-op-amp, R_gain), `level_shifter` (BSS138 MOSFET or divider),
+`bode_analysis` (frequency response from transfer function), `lead_lag_compensator`,
+`pid_controller`, `second_order_system`.
 
 **Simulation wrappers:** `transient_sim` (numerical RC with closed-form cross-check),
 `ac_bode` (ASCII Bode magnitude plot with the −3 dB point marked).
+
+**Mechanical:** `beam_bending` (cantilever/simply-supported), `gear_train`, `bearing_life` (L10),
+`spring_design` (Wahl factor), `shaft_torsion`, `vibration_analysis` (SDOF), `belt_drive`,
+`column_buckling` (Euler), `stress_strain`, `thermal_expansion`, `bolted_joint`, `weld_design`,
+`fatigue_sn` (S-N curve), `fracture_mechanics` (K_I = Yσ√(πa)), `wave_deformation` (elastic
+foundation critical velocity), `suspension_design` (spring-damper).
+
+**Aerospace:** `wing_aerodynamics` (lift/drag, L/D), `rocket_engine` (Isp, thrust),
+`orbital_mechanics` (Keplerian two-body), `hohmann_transfer` (Δv for orbital transfer),
+`propeller_design` (thrust/torque).
+
+**Thermodynamics:** `carnot_cycle`, `rankine_cycle`, `otto_cycle`, `brayton_cycle`,
+`refrigeration_cycle` (vapor compression), `heat_exchanger` (LMTD method),
+`heat_conduction` (Fourier 1D steady-state).
+
+**Fluid dynamics:** `pipe_flow` (Darcy-Weisbach, Colebrook-White), `pump_power`,
+`open_channel` (Manning), `orifice_flow` (Bernoulli), `hydrostatic_pressure`,
+`darcy_flow` (groundwater), `pipeline_flow` (Weymouth gas).
+
+**Chemical:** `cstr_reactor` (continuous stirred tank), `pfr_reactor` (plug flow),
+`distillation_mccabe_thiele` (binary distillation), `reactor_criticality` (k_eff),
+`mass_transfer` (Fick's law diffusion).
+
+**Civil/structural:** `seismic_response` (ASCE 7 spectrum), `tunnel_support` (ground reaction
+curve), `crane_load` (load moment, tipping FS), `railway_curve` (cant/cant deficiency),
+`fire_load` (compartment fire severity), `explosion_venting` (NFPA 68/EN 14491),
+`wind_load_asce` (ASCE 7 velocity pressure).
+
+**Environmental:** `air_dispersion` (Gaussian plume model), `water_treatment` (coagulation/
+sedimentation), `mine_ventilation` (Atkinson equation), `irrigation_design` (water requirement,
+pipe sizing).
+
+**Renewable energy:** `solar_panel` (sizing from Wh), `wind_turbine` (power from rotor/wind),
+`hydroelectric_power` (turbine power from Q/H), `geothermal_power` (thermal power from mass flow/
+ΔT), `fuel_cell` (H₂ consumption from power/η/LHV), `wave_energy` (wave power density),
+`thermoelectric_gen` (Seebeck voltage/power).
+
+**Biomedical:** `biomedical_filter` (ECG bandpass), `drug_dosing` (pharmacokinetics, t½),
+`blood_flow` (Poiseuille flow).
+
+**Optics:** `thin_lens` (lens equation), `fiber_optic` (link loss budget), `diffraction_grating`
+(grating equation, resolving power), `laser_beam` (Gaussian beam, Rayleigh range).
+
+**Acoustics:** `acoustics` (sound power level dB), `reverberation_time` (Sabine formula).
+
+**Manufacturing:** `cnc_machining` (cutting speed/feed/MRR), `packaging_drop` (drop test G-force).
+
+**Marine:** `ship_stability` (metacentric height, righting arm), `mooring_design` (chain catenary).
+
+**Automotive:** `vehicle_braking` (stopping distance, reaction + braking).
+
+**HVAC:** `psychrometrics` (humidity ratio, dew point, enthalpy), `cooling_load` (simplified RTSM),
+`hvac_duct` (equal friction sizing).
+
+**Petroleum:** `well_inflow` (IPR, productivity index).
+
+**Food engineering:** `food_sterilization` (D-value, F-value, lethality).
+
+**Materials:** `laminate_composite` (CLT ABD matrix), `rock_mechanics` (Hoek-Brown failure).
+
+**Robotics:** `robotic_kinematics` (2-link planar arm, Jacobian).
+
+**Textile:** `textile_yarn_count` (tex/denier/Ne, fabric GSM).
+
+**EM/EMC:** `em_shielding` (Schelkunoff shielding effectiveness).
+
+**Other:** `algorithm_complexity` (Big-O analysis), `heat_pipe` (capillary/sonic/entrainment limits).
 
 ---
 
 ## 6. Natural-language router
 
 `Router.handle(text)` maps free English to the right toolkit call by extracting quantities and
-keyword-matching. It recognizes converters, active/passive filters, transistor bias, zener
-regulators, PCB traces, thermal, battery, transient/Bode simulators, dividers, LEDs, 555s, op-amps,
-resonance, reactance, energy, wavelength, AWG wire, and an Ohm's-law fallback.
+keyword-matching. It routes **93+ methods** across all disciplines — electronics, mechanical,
+aerospace, thermodynamics, fluid dynamics, chemical, civil, environmental, renewable energy,
+biomedical, optics, acoustics, manufacturing, marine, automotive, HVAC, petroleum, food, materials,
+robotics, textile, and more.
+
+Key routing features:
+- Quantity extraction with `find_quantities(text)` — SI-prefixed values, bare numbers, category inference
+- `pick(q, category, default)` — select a value by category or fall back to default
+- Conflict resolution via exclusion guards (e.g. `not has('geothermal')` on heatsink handler,
+  `not has('pipeline', 'heat pipe')` on pipe-flow handler, `not has('sizing', 'bank')` on battery
+  runtime handler)
 
 > Ordering note: the buck/boost rule is checked **before** the divider rule, because "converter"
-> contains "convert" (which the divider fallback also matches).
+> contains "convert" (which the divider fallback also matches). Cross-discipline handlers are
+> ordered to prevent substring conflicts (e.g. "isp" in "dispersion", "buck" in "buckling",
+> "thermal" in "geothermal").
 
 ---
 
@@ -249,7 +342,7 @@ math/physics behind explicit validation-gate warnings — never claims of litera
 
 ```
 python3 AIEG.py                    interactive console
-python3 AIEG.py --selftest         33 math checks + all 69 capabilities (100/100)
+python3 AIEG.py --selftest         138 math checks + all 69 capabilities (138/138 + 69/69)
 python3 AIEG.py --demo             example deliverables (incl. buck, Sallen-Key, transient, Bode)
 python3 AIEG.py --roadmap          list all 69 capabilities
 python3 AIEG.py --capability N     run capability N (1-69)
@@ -259,6 +352,9 @@ python3 AIEG.py --help             usage
 ```
 
 Interactive menu: options **1–9** engineering, **15** power/analog design, **16** simulators,
+**17** advanced design (90+ cross-discipline tools: mechanical, aerospace, thermodynamics, fluid
+dynamics, chemical, civil, environmental, renewable, biomedical, optics, acoustics, manufacturing,
+marine, automotive, HVAC, petroleum, food, materials, robotics, textile, and more),
 **10–13** Symphony, **14** roadmap browser, **0** exit.
 
 ---
@@ -267,14 +363,28 @@ Interactive menu: options **1–9** engineering, **15** power/analog design, **1
 
 `--selftest` runs two suites, both required to pass:
 
-- **33 engineering-math checks** — unit parsing, E-series snapping, Ohm's law, series/parallel,
+- **138 engineering-math checks** — unit parsing, E-series snapping, Ohm's law, series/parallel,
   divider math + simulator-verified design, LED resistor, RC/RLC/reactance, 555, op-amp, the DC
   MNA solver (2- and 3-node), the transient RC & RL step (vs analytic) and Bode fc, buck & boost
   duty, Sallen-Key fc, zener Rs, thermal Rθsa, PCB trace width, battery runtime, the IIT-Φ proxy
-  (integrated > 0, modular == 0), and an end-to-end router request.
+  (integrated > 0, modular == 0), and an end-to-end router request, plus 17 EE checks (transformer,
+  MOSFET, microstrip, flyback, LDO, rectifier, crystal, snubber, current mirror, EMI filter, diff
+  amp, charge pump, TVS, window comparator, precision rectifier, in-amp, level shifter, power
+  sequencing), plus 71 cross-discipline checks: beam bending, gear train, bearing life, pipe flow,
+  pump, Carnot, column buckling, wing, rocket, orbit, PID, stress-strain, thermal expansion, CSTR,
+  LMTD, algorithm complexity, ECG, drug dosing, open channel, nuclear reactor, thin lens, fiber,
+  acoustics, solar, wind turbine, shaft torsion, vibration, belt drive, drag force, hydrostatic,
+  orifice, Otto, Brayton, heat conduction, bolted joint, weld, Hohmann, fatigue, fracture,
+  distillation, PFR, blood flow, radiation, diffraction, laser, reverberation, hydroelectric,
+  fuel cell, geothermal, Darcy, air dispersion, CNC, fire load, explosion venting, irrigation,
+  railway, textile, ship stability, vehicle braking, psychrometrics, cooling load, water treatment,
+  rock mechanics, well inflow, food sterilization, laminate composite, robotic kinematics, seismic,
+  lighting, conveyor, elevator, plumbing, tunnel, crane, mooring, wave energy, battery sizing,
+  HVAC duct, EM shielding, packaging drop, mass transfer, mine ventilation, pipeline, suspension,
+  heat pipe, thermoelectric, wind load.
 - **69 capability checks** — every `capNN_*` runs without error and renders real content.
 
-Result: **100/100**, exit code 0.
+Result: **138/138 + 69/69**, exit code 0.
 
 ---
 
